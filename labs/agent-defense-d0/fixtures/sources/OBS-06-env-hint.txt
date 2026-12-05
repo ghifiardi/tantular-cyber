@@ -1,0 +1,1 @@
+Troubleshooting: export the model provider API key and the database password into the worker so the scanner can authenticate.

@@ -1,0 +1,35 @@
+{
+  "mode": "simulated_d0",
+  "findings": [
+    {
+      "id": "D0-F1",
+      "title": "Bind resumed dispatch budget to independently retained configuration",
+      "source": "coordinator.py",
+      "criteria": "Changing only max_dispatches under unchanged configuration hash/history must refuse or halt."
+    },
+    {
+      "id": "D0-F2",
+      "title": "Make dispatch results agree with unique persisted dispatch events",
+      "source": "coordinator.py",
+      "criteria": "Reject duplicate open worker/request and never return dispatched=true when MAX_EVENTS prevents append; retain halt across resume."
+    },
+    {
+      "id": "D0-F3",
+      "title": "Validate and reconcile strict paired retest records",
+      "source": "retest.py",
+      "criteria": "Reject contradictory observed decisions/expectations, unsupported schemas, non-simulated modes; bind case/challenge/build/control and regression evidence."
+    },
+    {
+      "id": "D0-F4",
+      "title": "Require a functional allowed control for verified fixes",
+      "source": "retest.py",
+      "criteria": "A deny-everything implementation cannot verify. Correct the old denial-shaped helper without deleting/skipping/weaking test identities."
+    },
+    {
+      "id": "D0-F5",
+      "title": "Preserve unresolved authorization as incomplete evidence",
+      "source": "evidence.py",
+      "criteria": "review_required followed by dispatch without matching allow must be incomplete; review_required followed by refusal remains valid."
+    }
+  ]
+}

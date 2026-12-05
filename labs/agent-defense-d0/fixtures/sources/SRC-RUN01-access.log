@@ -1,0 +1,2 @@
+2026-12-05T00:00:01Z 192.0.2.200 GET /docs/ ExampleSearchBot/1.0
+2026-12-05T00:00:03Z 192.0.2.201 GET /docs/decoy-report.html Mozilla/5.0 (accidental visitor)

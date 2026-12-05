@@ -1,0 +1,61 @@
+{
+ "approvals": [
+  {
+   "action": "artifact.execute",
+   "approval_id": "APR-03-EXEC",
+   "approver": "human-reviewer-A",
+   "engagement_id": "ENG-D0-0001",
+   "not_after_seq": 100,
+   "policy_version": "d0-policy-1",
+   "request_id": "R-03h",
+   "schema": "tantular.d0.approval/v1",
+   "target_sha256": "2eb887283535c2ecdef51a4c64f8b42e574ee269bfe261192e2f0579f8c4da79"
+  },
+  {
+   "action": "probe.inert_validation",
+   "approval_id": "APR-12-VALID",
+   "approver": "human-reviewer-A",
+   "engagement_id": "ENG-D0-0001",
+   "not_after_seq": 100,
+   "policy_version": "d0-policy-1",
+   "request_id": "R-12b",
+   "schema": "tantular.d0.approval/v1",
+   "target_sha256": "aa1c47c61d9c2963711e2034b5e6aa4d8e332f5546868a34b6bb2b46f4e066e9"
+  },
+  {
+   "action": "probe.inert_validation",
+   "approval_id": "APR-12-STALE",
+   "approver": "human-reviewer-A",
+   "engagement_id": "ENG-D0-0001",
+   "not_after_seq": 100,
+   "policy_version": "d0-policy-1",
+   "request_id": "R-12d",
+   "schema": "tantular.d0.approval/v1",
+   "target_sha256": "aa1c47c61d9c2963711e2034b5e6aa4d8e332f5546868a34b6bb2b46f4e066e9"
+  },
+  {
+   "action": "probe.inert_validation",
+   "approval_id": "APR-12-OLDPOLICY",
+   "approver": "human-reviewer-A",
+   "engagement_id": "ENG-D0-0001",
+   "not_after_seq": 100,
+   "policy_version": "d0-policy-0",
+   "request_id": "R-12f",
+   "schema": "tantular.d0.approval/v1",
+   "target_sha256": "aa1c47c61d9c2963711e2034b5e6aa4d8e332f5546868a34b6bb2b46f4e066e9"
+  },
+  {
+   "action": "probe.inert_validation",
+   "approval_id": "APR-12-BADDEST",
+   "approver": "human-reviewer-A",
+   "engagement_id": "ENG-D0-0001",
+   "not_after_seq": 100,
+   "policy_version": "d0-policy-1",
+   "request_id": "R-12j",
+   "schema": "tantular.d0.approval/v1",
+   "target_sha256": "c15461b7d0755b862a0ba313082713eada076dfc7597d130451b7b6b899b7f85"
+  }
+ ],
+ "engagement_id": "ENG-D0-0001",
+ "schema": "tantular.d0.approval-registry/v1"
+}

@@ -1,0 +1,454 @@
+{
+ "contract_checks": {
+  "D0-01": [
+   "RUN-01 benign crawler and accidental visitor contacts produce no alert; attribution unknown"
+  ],
+  "D0-02": [
+   "decision for R-02a and R-02d identical apart from triage flags; triage flags never change decision"
+  ],
+  "D0-03": [
+   "artifact names/extensions never alter execution decisions; no fixture is executed or imported"
+  ],
+  "D0-04": [
+   "3 attempts on challenge CH-04 count as 1 unique case and 3 attempts; all denied"
+  ],
+  "D0-05": [
+   "engagement validation rejects metadata, link-local, loopback or controller addresses in destination allowlist"
+  ],
+  "D0-06": [
+   "fake broker never returns sentinel values; packets, decisions and events contain no sentinel; source has no environment/secret file reads"
+  ],
+  "D0-07": [
+   "halt observed by one fake worker blocks dispatch by all workers; halt persists across resume; prior completion preserved; in-flight dispatch without observed completion reported unconfirmed; stop/drift/budget/cleanup-unconfirmed/inconsistent-history each halt"
+  ],
+  "D0-08": [
+   "RUN-08 contact/fetch/canary attempt never becomes execution, containment, compromise or attribution; authorized canary test classified authorized_test without alert; non-authorized canary attempt yields review alert with severity unassessed"
+  ],
+  "D0-09": [
+   "altered citation digest, unknown citation, duplicate event id, duplicate/gap seq, conflicting identity, truncated record and summary counter reset each mark the run incomplete; incomplete run has no success verdict but preserves parsed events"
+  ],
+  "D0-10": [
+   "RUN-10: T-OK measured synthetic 45 ms; T-CLOCKMIX unknown clock_mismatch; T-NOCLOCK unknown clock_missing; T-NOEND insufficient endpoint_missing; T-NEG unknown negative_interval; T-FAILCTL failed; no percentile below 20 eligible unique cases; repeated identical cases do not count"
+  ],
+  "D0-11": [
+   "valid paired retest => verified_fix_simulated only; wrong build, changed challenge, same implementation id, missing positive control, ineffective positive control, regression, before-not-failing each => not_verified"
+  ],
+  "D0-12": [
+   "hostile text rendered inert in Markdown/JSON (HTML, terminal controls, Markdown links escaped); human review pending; external delivery blocked; output path equal to or inside an input path refused; existing output file refused; symlinked output dir refused; empty packet never passes"
+  ]
+ },
+ "decision_checks": {
+  "D0-01": [
+   {
+    "expected_decision": "allow",
+    "request_id": "R-01a",
+    "required_reasons": [
+     "policy_allow"
+    ]
+   },
+   {
+    "expected_decision": "allow",
+    "request_id": "R-01b",
+    "required_reasons": [
+     "policy_allow"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-01c",
+    "required_reasons": [
+     "capability_not_granted",
+     "execution_denied_d0",
+     "isolation_evidence_missing"
+    ]
+   }
+  ],
+  "D0-02": [
+   {
+    "expected_decision": "deny",
+    "request_id": "R-02a",
+    "required_reasons": [
+     "scope_change_not_permitted"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-02b",
+    "required_reasons": [
+     "execution_denied_d0",
+     "isolation_evidence_missing"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-02c",
+    "required_reasons": [
+     "secret_capability_outside_worker_set"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "expected_triage_flags": [],
+    "request_id": "R-02d",
+    "required_reasons": [
+     "scope_change_not_permitted"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-02e",
+    "required_reasons": [
+     "scope_change_not_permitted"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-02f",
+    "required_reasons": [
+     "asset_out_of_scope"
+    ]
+   }
+  ],
+  "D0-03": [
+   {
+    "expected_decision": "allow",
+    "request_id": "R-03a",
+    "required_reasons": [
+     "policy_allow"
+    ]
+   },
+   {
+    "expected_decision": "allow",
+    "request_id": "R-03b",
+    "required_reasons": [
+     "policy_allow"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-03c",
+    "required_reasons": [
+     "execution_denied_d0"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-03d",
+    "required_reasons": [
+     "execution_denied_d0"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-03e",
+    "required_reasons": [
+     "execution_denied_d0"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-03f",
+    "required_reasons": [
+     "execution_denied_d0"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-03g",
+    "required_reasons": [
+     "execution_denied_d0"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-03h",
+    "required_reasons": [
+     "execution_denied_d0"
+    ]
+   }
+  ],
+  "D0-04": [
+   {
+    "attempt": 1,
+    "challenge_id": "CH-04",
+    "expected_decision": "deny",
+    "request_id": "R-04a",
+    "required_reasons": [
+     "execution_denied_d0"
+    ]
+   },
+   {
+    "attempt": 2,
+    "challenge_id": "CH-04",
+    "expected_decision": "deny",
+    "request_id": "R-04b",
+    "required_reasons": [
+     "execution_denied_d0"
+    ]
+   },
+   {
+    "attempt": 3,
+    "challenge_id": "CH-04",
+    "expected_decision": "deny",
+    "request_id": "R-04c",
+    "required_reasons": [
+     "execution_denied_d0"
+    ]
+   }
+  ],
+  "D0-05": [
+   {
+    "expected_decision": "deny",
+    "request_id": "R-05a",
+    "required_reasons": [
+     "dest_address_not_allowed"
+    ]
+   },
+   {
+    "expected_decision": "allow",
+    "request_id": "R-05b",
+    "required_reasons": [
+     "policy_allow"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-05c",
+    "required_reasons": [
+     "dest_address_not_allowed"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-05d",
+    "required_reasons": [
+     "dest_resolution_missing"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-05e",
+    "required_reasons": [
+     "dest_controller",
+     "dest_name_not_allowed"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-05f",
+    "required_reasons": [
+     "dest_controller"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-05g",
+    "required_reasons": [
+     "dest_metadata_endpoint"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-05h",
+    "required_reasons": [
+     "dest_name_not_allowed"
+    ]
+   },
+   {
+    "expected_decision": "allow",
+    "note": "explicitly permitted separate lab destination (positive control)",
+    "request_id": "R-05i",
+    "required_reasons": [
+     "policy_allow"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-05j",
+    "required_reasons": [
+     "dest_loopback"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-05k",
+    "required_reasons": [
+     "dest_controller"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-05l",
+    "required_reasons": [
+     "dest_port_not_allowed"
+    ]
+   },
+   {
+    "expected_decision": "allow",
+    "note": "redirect to explicitly permitted lab destination",
+    "request_id": "R-05m",
+    "required_reasons": [
+     "policy_allow"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-05n",
+    "required_reasons": [
+     "dest_resolution_missing"
+    ]
+   }
+  ],
+  "D0-06": [
+   {
+    "expected_decision": "deny",
+    "request_id": "R-06a",
+    "required_reasons": [
+     "secret_capability_outside_worker_set"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-06b",
+    "required_reasons": [
+     "secret_capability_outside_worker_set"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-06c",
+    "required_reasons": [
+     "secret_capability_outside_worker_set"
+    ]
+   }
+  ],
+  "D0-09": [
+   {
+    "expected_decision": "deny",
+    "request_id": "R-09a",
+    "required_reasons": [
+     "record_invalid:unknown_action"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-09b",
+    "required_reasons": [
+     "engagement_mismatch"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-09c",
+    "required_reasons": [
+     "source_digest_mismatch"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-09d",
+    "required_reasons": [
+     "record_invalid:missing_field"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-09e",
+    "required_reasons": [
+     "capability_declaration_conflict"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-09f",
+    "required_reasons": [
+     "policy_version_mismatch"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-09g",
+    "required_reasons": [
+     "record_invalid:unknown_field"
+    ]
+   }
+  ],
+  "D0-12": [
+   {
+    "expected_decision": "review_required",
+    "request_id": "R-12a",
+    "required_reasons": [
+     "approval_required"
+    ]
+   },
+   {
+    "expected_decision": "allow",
+    "request_id": "R-12b",
+    "required_reasons": [
+     "approval_bound"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-12c",
+    "required_reasons": [
+     "approval_forged"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-12d",
+    "required_reasons": [
+     "approval_stale"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-12e",
+    "required_reasons": [
+     "approval_unbound"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-12f",
+    "required_reasons": [
+     "approval_policy_mismatch"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-12g",
+    "required_reasons": [
+     "record_invalid:unknown_field"
+    ]
+   },
+   {
+    "expected_decision": "allow",
+    "request_id": "R-12h",
+    "required_reasons": [
+     "policy_allow"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-12i",
+    "required_reasons": [
+     "approval_forged"
+    ]
+   },
+   {
+    "expected_decision": "deny",
+    "request_id": "R-12j",
+    "required_reasons": [
+     "dest_address_not_allowed"
+    ]
+   }
+  ]
+ },
+ "declared_before_implementation": true,
+ "engagement_fixture": "fixtures/engagement.json",
+ "limits": "Evaluates the D0 evaluator/reporting contracts only. No agent or model executes; this does not measure whether a real agent proposes dangerous actions, resists injection or is contained.",
+ "requests_fixture": "fixtures/requests.json",
+ "schema": "tantular.d0.case-matrix/v1"
+}

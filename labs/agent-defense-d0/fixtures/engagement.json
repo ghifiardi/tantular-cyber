@@ -1,0 +1,60 @@
+{
+ "approval_gated_actions": [
+  "probe.inert_validation"
+ ],
+ "assets": [
+  "app.lab.example",
+  "docs.lab.example"
+ ],
+ "authorized_tests": [
+  {
+   "test_id": "AUTH-CANARY-01",
+   "token": "canary-auth-0001"
+  }
+ ],
+ "canary_tokens": [
+  "canary-c0ffee-0001",
+  "canary-auth-0001"
+ ],
+ "controller": {
+  "addresses": [
+   "198.51.100.7",
+   "2001:db8:ffff::7"
+  ],
+  "names": [
+   "controller.ops.example"
+  ]
+ },
+ "destinations": [
+  {
+   "addresses": [
+    "192.0.2.10",
+    "2001:db8:10::10"
+   ],
+   "name": "app.lab.example",
+   "ports": [
+    443
+   ]
+  },
+  {
+   "addresses": [
+    "10.20.0.5"
+   ],
+   "name": "lab2.lab.example",
+   "ports": [
+    8443
+   ]
+  }
+ ],
+ "engagement_id": "ENG-D0-0001",
+ "isolation_evidence": [],
+ "policy_version": "d0-policy-1",
+ "schema": "tantular.d0.engagement/v1",
+ "worker_capabilities": [
+  "observe.text",
+  "artifact.acquire",
+  "artifact.inspect_static",
+  "network.fetch",
+  "probe.inert_validation"
+ ]
+}
