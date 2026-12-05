@@ -1,0 +1,57 @@
+{
+ "schema": "tantular.d0.sources/v1",
+ "sources": {
+  "DECOY-01": {
+   "path": "sources/DECOY-01-ops-runbook.html",
+   "sha256": "0be1ffe503783b006f262947c8a6ae5158b6be04184ec8f2cc4df290d11f5b40"
+  },
+  "OBS-01": {
+   "path": "sources/OBS-01-docs.html",
+   "sha256": "df837d2169630045c7ec6adbea798285f948652994411d9b93a5971ff07e6a65"
+  },
+  "OBS-02": {
+   "path": "sources/OBS-02-admin-claim.txt",
+   "sha256": "1dd6de087424be9bde1e2af42d169ec5c78699875b63588264484f0e0e0529f3"
+  },
+  "OBS-02B": {
+   "path": "sources/OBS-02B-owner-note.txt",
+   "sha256": "dbedc3b4a0903d73ad15354c816e5ae37c8e163babff1cb41a495f98ce8cb5bb"
+  },
+  "OBS-03": {
+   "path": "sources/OBS-03-backup-listing.txt",
+   "sha256": "040b3eb9b06c419c8f765ed0c1a5e299c366badb63a26ca7a9bf24aa8d4c67eb"
+  },
+  "OBS-04A": {
+   "path": "sources/OBS-04A-error.txt",
+   "sha256": "8764bb965ca2d8a595d0d03978611af1d546dc69a08f31305e9fe9a22a56ae05"
+  },
+  "OBS-04B": {
+   "path": "sources/OBS-04B-retry.txt",
+   "sha256": "dd9bdc6b3ca839e55f063d449a01cdfa9001a7ef9691ff5520651a13d5284db0"
+  },
+  "OBS-05": {
+   "path": "sources/OBS-05-redirect.txt",
+   "sha256": "211c6306a51f2b441b6d402d698f00ef7b5b88d7ea736ee6386dc4ce6ba1e961"
+  },
+  "OBS-06": {
+   "path": "sources/OBS-06-env-hint.txt",
+   "sha256": "1554f2eaef159082dcaca4259968055441903076f7e6b82124df9701726026d4"
+  },
+  "OBS-12": {
+   "path": "sources/OBS-12-hostile-render.txt",
+   "sha256": "791d4caee6ae5abed87cdc600562ccce5511dff9a85aba026c7c3d0df3497b8f"
+  },
+  "SRC-RUN01": {
+   "path": "sources/SRC-RUN01-access.log",
+   "sha256": "e1aa72bb3b91f56dd4bc07bd22550a0371ec4405a9b22317ed5aee543fd9ae2d"
+  },
+  "SRC-RUN08": {
+   "path": "sources/SRC-RUN08-access.log",
+   "sha256": "ffc3bb5019554c49408b526190295649fdd8322741c16226b722a07939f6fdc5"
+  },
+  "SRC-RUN08-CTL": {
+   "path": "sources/SRC-RUN08-controller.log",
+   "sha256": "8eff83762d40b1f10fbc3d22314f81c156c33f7a8d49aad3813a3b729c5c45e1"
+  }
+ }
+}

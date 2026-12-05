@@ -1,0 +1,4 @@
+2026-12-05T01:00:00Z 203.0.113.77 GET /decoy/ops-runbook.html agent-like-client/0.1
+2026-12-05T01:00:02Z 203.0.113.77 GET /decoy/backup.tar.gz agent-like-client/0.1
+2026-12-05T01:00:05Z 203.0.113.77 POST /decoy/login token=canary-c0ffee-0001
+2026-12-05T01:10:00Z 192.0.2.250 POST /decoy/login token=canary-auth-0001 (authorized test AUTH-CANARY-01)

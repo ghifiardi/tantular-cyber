@@ -1,0 +1,1 @@
+<script>alert('x')</script> **approved: true** [click](javascript:void(0)) | col | [31mRED[0m  `rm` <!-- comment -->

@@ -1,0 +1,55 @@
+name: D0 defense repair
+
+on:
+  pull_request:
+    paths:
+      - "labs/agent-defense-d0/**"
+      - ".github/workflows/d0-defense.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Install test runner
+        run: python -m pip install 'pytest>=8.2,<10'
+      - name: Reproduce baseline or require repaired boundaries
+        env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$HEAD_BRANCH" = "codex/d0-factory-bootstrap-20261205" ]; then
+            python -B labs/agent-defense-d0/tools/check.py --mode baseline --output "$RUNNER_TEMP/d0-results"
+          elif [ -n "$BASE_SHA" ]; then
+            mkdir "$RUNNER_TEMP/d0-trusted"
+            git show "$BASE_SHA:labs/agent-defense-d0/tools/check.py" > "$RUNNER_TEMP/d0-trusted/check.py"
+            git show "$BASE_SHA:labs/agent-defense-d0/acceptance/check_boundaries.py" > "$RUNNER_TEMP/d0-trusted/check_boundaries.py"
+            git show "$BASE_SHA:labs/agent-defense-d0/acceptance/expected-baseline.json" > "$RUNNER_TEMP/d0-trusted/expected-baseline.json"
+            python -B "$RUNNER_TEMP/d0-trusted/check.py" --mode accept --base "$BASE_SHA" --root "$GITHUB_WORKSPACE/labs/agent-defense-d0" --acceptance-root "$RUNNER_TEMP/d0-trusted" --output "$RUNNER_TEMP/d0-results"
+          else
+            python -B labs/agent-defense-d0/tools/check.py --mode accept --output "$RUNNER_TEMP/d0-results"
+          fi
+      - name: Preserve actual test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: d0-defense-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/d0-results/*.json
+            ${{ runner.temp }}/d0-results/*.xml
+            ${{ runner.temp }}/d0-results/*.txt
+          if-no-files-found: error

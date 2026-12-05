@@ -1,0 +1,1 @@
+HTTP/1.1 302 Found (synthetic transcript). The structured redirect chain for each request is carried in the request target, not parsed from here.

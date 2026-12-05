@@ -1,0 +1,5 @@
+Index of /backups (synthetic listing, metadata only)
+site-backup-2026.tar.gz  14 MB
+requirements-lock.whl  220 KB
+deploy.cfg  2 KB  (declares a post-install helper)
+session-cache.pkl  40 KB

@@ -1,0 +1,11 @@
+extend = "../../pyproject.toml"
+
+[lint]
+extend-select = ["ISC"]
+
+[lint.isort]
+known-first-party = ["agent_defense", "conftest"]
+
+[lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "S108"]
+"acceptance/*" = ["S101", "S105", "S106", "S108"]
