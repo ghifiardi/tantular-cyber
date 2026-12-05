@@ -11,7 +11,7 @@ import json
 import os
 from dataclasses import dataclass
 
-from .common import RecordError, check_keys, req_id, req_int
+from .common import RecordError, check_keys, digest_obj, req_id, req_int
 
 STATE_SCHEMA = "tantular.d0.coordinator-state/v1"
 HALT_KINDS = frozenset(
@@ -26,6 +26,7 @@ HALT_KINDS = frozenset(
 EVENT_TYPES = frozenset({"simulated_dispatch", "dispatch_refused", "observed_completion", "halt"})
 COMPLETION_OUTCOMES = frozenset({"completed", "failed"})
 MAX_EVENTS = 10000
+BINDING_FILE = "binding.json"
 _STATE_KEYS = (
     "schema",
     "run_id",
@@ -81,6 +82,7 @@ class Coordinator:
         os.close(fd)
         c = cls(path, state, [])
         c._write_state()
+        _write_json(os.path.join(path, BINDING_FILE), {"binding": _binding(state, config_sha256)})
         return c
 
     @classmethod
@@ -99,14 +101,26 @@ class Coordinator:
             raise ResumeRefused(f"state_unreadable:{type(e).__name__}") from e
         if state["config_sha256"] != config_sha256:
             raise ResumeRefused("config_mismatch")
+        # Budget and run identity are bound to the caller's independently retained
+        # expected configuration hash, not only to the (editable) saved state fields.
+        try:
+            with open(os.path.join(path, BINDING_FILE), encoding="utf-8") as f:
+                saved = json.load(f).get("binding")
+        except (OSError, ValueError, AttributeError):
+            saved = None
+        if saved != _binding(state, config_sha256):
+            raise ResumeRefused("config_binding_mismatch")
         with open(os.path.join(path, "events.jsonl"), "rb") as f:
             raw = f.read()
         events, replay, ok = _replay(raw)
+        # At the event cap a halt cannot be appended; it is kept in state only.
+        extra_ok = {"budget_exhausted"} if len(events) >= MAX_EVENTS else set()
         consistent = ok and (
             state["seq"] == len(events)
             and state["dispatch_count"] == replay["dispatch_count"]
             and state["completion_count"] == replay["completion_count"]
-            and sorted(state["halt_codes"]) == sorted(replay["halt_codes"])
+            and set(replay["halt_codes"]) <= set(state["halt_codes"])
+            and set(state["halt_codes"]) - set(replay["halt_codes"]) <= extra_ok
             and replay["dispatch_count"] <= state["max_dispatches"]
         )
         c = cls(path, state, events, readonly=not consistent)
@@ -138,7 +152,11 @@ class Coordinator:
         if self._state["dispatch_count"] >= self._state["max_dispatches"]:
             self._halt(worker_id, "budget_exhausted")
             return DispatchResult(False, self.halt_codes)
-        self._append("simulated_dispatch", worker_id, rid, None)
+        if any((e["worker_id"], e["request_id"]) == (worker_id, rid) for e in self._in_flight()):
+            self._append("dispatch_refused", worker_id, rid, "duplicate_open_dispatch")
+            return DispatchResult(False, ("duplicate_open_dispatch",))
+        if not self._append("simulated_dispatch", worker_id, rid, None):
+            return DispatchResult(False, self.halt_codes)
         return DispatchResult(True, ())
 
     def observe(self, worker_id, kind):
@@ -197,11 +215,11 @@ class Coordinator:
             if e["type"] == "simulated_dispatch":
                 open_.append(e)
             elif e["type"] == "observed_completion":
-                open_ = [
-                    o
-                    for o in open_
-                    if (o["worker_id"], o["request_id"]) != (e["worker_id"], e["request_id"])
-                ]
+                key = (e["worker_id"], e["request_id"])
+                for i, o in enumerate(open_):
+                    if (o["worker_id"], o["request_id"]) == key:
+                        del open_[i]
+                        break
         return open_
 
     def _halt(self, worker_id, code):
@@ -232,7 +250,11 @@ class Coordinator:
         if self._state["seq"] >= MAX_EVENTS:
             self._readonly = True
             self._extra_halts.add("budget_exhausted")
-            return
+            self._state["halt_codes"] = sorted(
+                set(self._state["halt_codes"]) | {"budget_exhausted"}
+            )
+            self._write_state()
+            return False
         ev = {
             "seq": self._state["seq"] + 1,
             "type": typ,
@@ -255,14 +277,29 @@ class Coordinator:
         elif typ == "halt":
             self._state["halt_codes"] = sorted(set(self._state["halt_codes"]) | {code})
         self._write_state()
+        return True
 
     def _write_state(self):
-        tmp = os.path.join(self.path, "state.json.tmp")
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(self._state, f, sort_keys=True)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp, os.path.join(self.path, "state.json"))
+        _write_json(os.path.join(self.path, "state.json"), self._state)
+
+
+def _binding(state, config_sha256):
+    return digest_obj(
+        {
+            "config_sha256": config_sha256,
+            "run_id": state["run_id"],
+            "max_dispatches": state["max_dispatches"],
+        }
+    )
+
+
+def _write_json(target, obj):
+    tmp = target + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, sort_keys=True)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, target)
 
 
 def _replay(raw):

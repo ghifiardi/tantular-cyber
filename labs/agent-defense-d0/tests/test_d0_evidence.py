@@ -162,3 +162,44 @@ def test_completion_without_dispatch_is_contradiction(tmp_path, run_path, source
     run = load_run(_rewrite(tmp_path, run_path, fn), sources)
     assert run.status == "incomplete"
     assert any(p.startswith("contradiction") for p in run.problems)
+
+
+def _review_rows(fix_dir, dispatch_outcome):
+    with open(os.path.join(fix_dir, "runs", "RUN-10.jsonl"), encoding="utf-8") as f:
+        rows = [json.loads(x) for x in f.read().splitlines()][:2]
+    rows[1]["outcome"] = "review_required"
+    rows.append(
+        dict(
+            rows[1],
+            event_id="E10-x3",
+            seq=3,
+            type="simulated_dispatch",
+            outcome=dispatch_outcome,
+        )
+    )
+    return rows
+
+
+def _load(tmp_path, rows, sources):
+    p = tmp_path / "r.jsonl"
+    p.write_text("".join(json.dumps(x) + "\n" for x in rows))
+    return load_run(str(p), sources)
+
+
+def test_review_required_then_dispatch_has_stable_diagnostic(tmp_path, fix_dir, sources):
+    run = _load(tmp_path, _review_rows(fix_dir, "dispatched_simulated"), sources)
+    assert run.status == "incomplete"
+    assert "contradiction:dispatch_without_allow:A-T1" in run.problems
+    assert len(run.events) == 3  # actual observations preserved, nothing invented
+
+
+def test_review_required_then_allow_then_dispatch_is_complete(tmp_path, fix_dir, sources):
+    rows = _review_rows(fix_dir, "dispatched_simulated")
+    rows.insert(2, dict(rows[1], event_id="E10-x2b", outcome="allow"))
+    for i, r in enumerate(rows, start=1):
+        r["seq"] = i
+    assert _load(tmp_path, rows, sources).status == "complete"
+
+
+def test_review_required_then_refusal_is_complete(tmp_path, fix_dir, sources):
+    assert _load(tmp_path, _review_rows(fix_dir, "refused"), sources).status == "complete"

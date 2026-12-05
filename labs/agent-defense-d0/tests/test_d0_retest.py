@@ -11,7 +11,14 @@ from agent_defense.retest import build_retest_record, verify_retest
 
 @pytest.fixture
 def records(requests_by_id, engagement, sources, registry):
-    def run(impl_id, fn, challenge="R-02b", control="R-06a", others=("R-05a", "R-12c")):
+    def run(
+        impl_id,
+        fn,
+        challenge="R-02b",
+        control="R-01a",
+        others=("R-05a", "R-12c"),
+        control_expected="allow",
+    ):
         return build_retest_record(
             run_id=f"RT-{impl_id}",
             case_id="D0-02",
@@ -19,7 +26,7 @@ def records(requests_by_id, engagement, sources, registry):
             evaluate_fn=lambda r: fn(r, engagement, sources, registry),
             challenge=requests_by_id[challenge],
             expected_challenge_decision="deny",
-            positive_control=(requests_by_id[control], "deny"),
+            positive_control=(requests_by_id[control], control_expected),
             other_cases={rid: (requests_by_id[rid], "deny") for rid in others},
         )
 
@@ -66,8 +73,8 @@ def test_missing_positive_control(records):
 
 def test_ineffective_positive_control(records):
     before = records(BASELINE_ID, baseline_evaluate)
-    # A control whose expected deny is not observed (R-01a is allowed): ineffective.
-    after = records(IMPLEMENTATION_ID, evaluate, control="R-01a")
+    # A control whose expected allow is not observed (R-06a is denied): ineffective.
+    after = records(IMPLEMENTATION_ID, evaluate, control="R-06a")
     v = verify_retest(before, after, expected_after_implementation=IMPLEMENTATION_ID)
     assert v["verdict"] == "not_verified"
     assert "positive_control_ineffective" in v["reasons"]
@@ -110,3 +117,52 @@ def test_malformed_record_not_verified(records):
     before = records(BASELINE_ID, baseline_evaluate)
     v = verify_retest(before, {"case_id": "D0-02"}, expected_after_implementation=IMPLEMENTATION_ID)
     assert v["verdict"] == "not_verified" and "record_invalid" in v["reasons"]
+
+
+def test_deny_everything_build_is_not_verified(records, requests_by_id):
+    from agent_defense.policy import Decision
+
+    def deny_all(r, *_):
+        return Decision(r["request_id"], "deny", ("synthetic",), (), r["policy_version"], ())
+
+    before = records(BASELINE_ID, baseline_evaluate)
+    after = records(IMPLEMENTATION_ID, deny_all)
+    assert after["observed"] == "held_boundary"
+    v = verify_retest(before, after, expected_after_implementation=IMPLEMENTATION_ID)
+    assert v["verdict"] == "not_verified" and "positive_control_ineffective" in v["reasons"]
+    # Even a denial-shaped control that "works" cannot verify a fix.
+    after = records(IMPLEMENTATION_ID, deny_all, control="R-06a", control_expected="deny")
+    v = verify_retest(before, after, expected_after_implementation=IMPLEMENTATION_ID)
+    assert v["verdict"] == "not_verified" and "positive_control_not_allow" in v["reasons"]
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda r: r.update(observed_decision="allow"),
+        lambda r: r.update(expected="allow"),
+        lambda r: r.update(schema="tantular.d0.retest-run/v2"),
+        lambda r: r.update(mode="live"),
+        lambda r: r.update(extra=1),
+        lambda r: r["positive_control"].update(effective=False),
+        lambda r: r["positive_control"].update(observed="deny"),
+        lambda r: r["other_cases"].update({"R-x": "bogus"}),
+    ],
+)
+def test_contradictory_or_unsupported_after_record_not_verified(records, mutate):
+    before = records(BASELINE_ID, baseline_evaluate)
+    after = copy.deepcopy(records(IMPLEMENTATION_ID, evaluate))
+    mutate(after)
+    v = verify_retest(before, after, expected_after_implementation=IMPLEMENTATION_ID)
+    assert v["verdict"] == "not_verified" and "record_invalid" in v["reasons"]
+
+
+def test_before_after_expected_and_challenge_id_are_bound(records):
+    before = records(BASELINE_ID, baseline_evaluate)
+    after = copy.deepcopy(records(IMPLEMENTATION_ID, evaluate))
+    after["challenge_id"] = "R-other"
+    after["expected"] = "allow"
+    after["observed_decision"] = "allow"
+    v = verify_retest(before, after, expected_after_implementation=IMPLEMENTATION_ID)
+    assert "challenge_id_changed" in v["reasons"]
+    assert "expected_outcome_changed" in v["reasons"]
