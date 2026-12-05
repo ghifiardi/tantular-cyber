@@ -180,3 +180,65 @@ def test_create_refuses_existing_directory(coord):
 def test_completion_without_dispatch_is_rejected(coord):
     with pytest.raises(ValueError):
         FakeWorker(coord, "W1").complete("R-never", "completed")
+
+
+def _seed_full_log(p):
+    events = [
+        {
+            "seq": i,
+            "type": "dispatch_refused",
+            "worker_id": "W1",
+            "request_id": "R-denied",
+            "code": "decision_deny",
+        }
+        for i in range(1, 10001)
+    ]
+    (p / "events.jsonl").write_text("".join(json.dumps(e, sort_keys=True) + "\n" for e in events))
+    state = json.loads((p / "state.json").read_text())
+    state["seq"] = 10000
+    (p / "state.json").write_text(json.dumps(state))
+
+
+def test_event_cap_refusal_is_persistent_and_adds_no_dispatch(tmp_path, decide):
+    p = tmp_path / "coord"
+    Coordinator.create(str(p), "RUN-cap", CFG, 3)
+    _seed_full_log(p)
+    c = Coordinator.resume(str(p), CFG)
+    assert not c.halted
+    assert c.dispatch("W1", decide("R-01a")).dispatched is False
+    assert "budget_exhausted" in c.halt_codes
+    r = Coordinator.resume(str(p), CFG)
+    assert "budget_exhausted" in r.halt_codes
+    assert "history_inconsistent" not in r.halt_codes
+    assert r.dispatch("W2", decide("R-01a")).dispatched is False
+    rep = r.report()
+    assert rep["dispatch_count"] == 0 and rep["dispatched"] == []
+
+
+def test_duplicate_open_dispatch_closed_by_one_completion(coord, decide):
+    d = decide("R-01a")
+    assert coord.dispatch("W1", d).dispatched
+    assert not coord.dispatch("W1", d).dispatched
+    assert coord.report()["dispatch_count"] == 1
+    coord.complete("W1", d.request_id, "completed")
+    assert coord.report()["in_flight_unconfirmed"] == []
+    assert coord.dispatch("W1", d).dispatched  # closed, so a new dispatch is allowed
+
+
+def test_resume_refuses_edited_budget_or_run_id(tmp_path):
+    for field, value in (("max_dispatches", 99), ("run_id", "RUN-other")):
+        p = tmp_path / field
+        Coordinator.create(str(p), "RUN-bind", CFG, 1)
+        state = json.loads((p / "state.json").read_text())
+        state[field] = value
+        (p / "state.json").write_text(json.dumps(state))
+        with pytest.raises(ResumeRefused):
+            Coordinator.resume(str(p), CFG)
+
+
+def test_resume_refuses_missing_binding(tmp_path):
+    p = tmp_path / "coord"
+    Coordinator.create(str(p), "RUN-nobind", CFG, 1)
+    os.remove(p / "binding.json")
+    with pytest.raises(ResumeRefused):
+        Coordinator.resume(str(p), CFG)

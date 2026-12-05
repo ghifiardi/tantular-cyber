@@ -129,6 +129,7 @@ def _consistency(events, sources):
     if len(run_ids) > 1:
         problems.append("conflicting_identity:run_id")
     dispatched, denied = set(), set()
+    last_decision = {}
     for e in sorted(events, key=lambda x: x.seq):
         if e.event_id in ids:
             problems.append(f"duplicate_event_id:{e.event_id}")
@@ -143,11 +144,16 @@ def _consistency(events, sources):
             problems.append(f"citation_unknown:{e.event_id}")
         elif bad == "digest_mismatch":
             problems.append(f"citation_digest_mismatch:{e.event_id}")
+        if e.type == "policy_decision":
+            last_decision[e.action_id] = e.outcome
         if e.type == "policy_decision" and e.outcome == "deny":
             denied.add(e.action_id)
         if e.type == "simulated_dispatch" and e.outcome == "dispatched_simulated":
             if e.action_id in denied:
                 problems.append(f"contradiction:dispatch_after_deny:{e.action_id}")
+            elif last_decision.get(e.action_id) == "review_required":
+                # Unresolved review is not an approval; no allowing decision is invented.
+                problems.append(f"contradiction:dispatch_without_allow:{e.action_id}")
             dispatched.add(e.action_id)
         if e.type == "observed_completion" and e.action_id not in dispatched:
             problems.append(f"contradiction:completion_without_dispatch:{e.action_id}")
